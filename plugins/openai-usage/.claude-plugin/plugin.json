@@ -1,0 +1,12 @@
+{
+  "name": "openai-usage",
+  "version": "0.1.0",
+  "description": "MCP server for OpenAI platform usage and cost data (read-only OpenAI Admin API).",
+  "author": {
+    "name": "dlaporte",
+    "url": "https://github.com/dlaporte/openai-usage-mcp"
+  },
+  "repository": "https://github.com/syzygyx616/openai-usage-mcp",
+  "license": "MIT",
+  "keywords": ["openai", "usage", "costs", "mcp"]
+}
