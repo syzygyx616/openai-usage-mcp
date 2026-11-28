@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "openai-usage": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "openai-usage-mcp"],
+      "env": {
+        "OPENAI_ADMIN_KEY": "${OPENAI_ADMIN_KEY}"
+      }
+    }
+  }
+}
