@@ -11,8 +11,8 @@
     {
       "name": "openai-usage",
       "source": "./plugins/openai-usage",
-      "description": "MCP server for OpenAI platform usage and cost data (read-only OpenAI Admin API). Needs OPENAI_ADMIN_KEY in your environment and uv on PATH.",
-      "version": "0.1.0",
+      "description": "MCP server for OpenAI platform usage and cost data (read-only OpenAI Admin API). Asks for your OpenAI Admin API key when you enable it. Needs uv on PATH.",
+      "version": "0.2.0",
       "category": "productivity",
       "keywords": ["openai", "usage", "costs", "billing", "mcp"],
       "homepage": "https://github.com/syzygyx616/openai-usage-mcp",

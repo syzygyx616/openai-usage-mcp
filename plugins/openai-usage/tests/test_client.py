@@ -22,6 +22,20 @@ def test_client_init_missing_key_raises(monkeypatch):
         OpenAIUsageClient()
 
 
+@pytest.mark.parametrize("value", ["", "   "])
+def test_client_init_blank_key_raises(monkeypatch, value):
+    # An unset plugin userConfig option reaches the server as an empty string.
+    monkeypatch.setenv("OPENAI_ADMIN_KEY", value)
+    with pytest.raises(ValueError, match="plugin's configuration"):
+        OpenAIUsageClient()
+
+
+def test_client_init_strips_whitespace(monkeypatch):
+    monkeypatch.setenv("OPENAI_ADMIN_KEY", "  sk-admin-envkey\n")
+    client = OpenAIUsageClient()
+    assert client.api_key == "sk-admin-envkey"
+
+
 def test_constants_are_sane():
     assert MAX_PAGES >= 10
     assert REQUEST_TIMEOUT >= 10.0
