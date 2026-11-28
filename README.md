@@ -12,7 +12,7 @@ A Claude Code plugin marketplace.
 
 | Plugin | What it does | Install |
 |--------|--------------|---------|
-| [openai-usage](plugins/openai-usage) | MCP server for OpenAI usage and cost data via the read-only Admin API. Asks for your OpenAI Admin API key on install. Needs `uv`. | `/plugin install openai-usage@syzygyx616-plugins` |
+| [openai-usage](plugins/openai-usage) | MCP server for OpenAI usage and cost data via the read-only Admin API. Asks for your OpenAI Admin API key on install. Needs only Node.js 18+. | `/plugin install openai-usage@syzygyx616-plugins` |
 
 ## Adding a plugin
 

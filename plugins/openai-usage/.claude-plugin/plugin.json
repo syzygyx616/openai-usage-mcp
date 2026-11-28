@@ -1,7 +1,7 @@
 {
   "name": "openai-usage",
-  "version": "0.2.0",
-  "description": "MCP server for OpenAI platform usage and cost data (read-only OpenAI Admin API).",
+  "version": "0.3.0",
+  "description": "MCP server for OpenAI platform usage and cost data (read-only OpenAI Admin API). Needs only Node.js 18+.",
   "author": {
     "name": "dlaporte",
     "url": "https://github.com/dlaporte/openai-usage-mcp"
@@ -9,13 +9,21 @@
   "homepage": "https://github.com/syzygyx616/openai-usage-mcp",
   "repository": "https://github.com/syzygyx616/openai-usage-mcp",
   "license": "MIT",
-  "keywords": ["openai", "usage", "costs", "mcp"],
+  "keywords": [
+    "openai",
+    "usage",
+    "costs",
+    "mcp"
+  ],
   "mcpServers": {
     "openai-usage": {
-      "command": "uv",
-      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "openai-usage-mcp"],
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server.js"
+      ],
       "env": {
-        "OPENAI_ADMIN_KEY": "${user_config.openai_admin_key}"
+        "OPENAI_ADMIN_KEY": "${user_config.openai_admin_key}",
+        "NODE_USE_ENV_PROXY": "1"
       }
     }
   },
