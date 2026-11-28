@@ -1,12 +1,31 @@
 {
   "name": "openai-usage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for OpenAI platform usage and cost data (read-only OpenAI Admin API).",
   "author": {
     "name": "dlaporte",
     "url": "https://github.com/dlaporte/openai-usage-mcp"
   },
+  "homepage": "https://github.com/syzygyx616/openai-usage-mcp",
   "repository": "https://github.com/syzygyx616/openai-usage-mcp",
   "license": "MIT",
-  "keywords": ["openai", "usage", "costs", "mcp"]
+  "keywords": ["openai", "usage", "costs", "mcp"],
+  "mcpServers": {
+    "openai-usage": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "openai-usage-mcp"],
+      "env": {
+        "OPENAI_ADMIN_KEY": "${user_config.openai_admin_key}"
+      }
+    }
+  },
+  "userConfig": {
+    "openai_admin_key": {
+      "type": "string",
+      "title": "OpenAI Admin API key",
+      "description": "An admin key (sk-admin-...) from platform.openai.com/settings/organization/admin-keys with the Usage read permission. A regular project API key will not work.",
+      "sensitive": true,
+      "required": true
+    }
+  }
 }

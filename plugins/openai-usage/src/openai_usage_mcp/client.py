@@ -12,6 +12,13 @@ REQUEST_TIMEOUT = 30.0
 # OpenAI API enforces these max bucket counts per bucket_width.
 BUCKET_LIMITS = {"1d": 31, "1h": 168, "1m": 1440}
 
+MISSING_KEY_MESSAGE = (
+    "No OpenAI Admin API key is configured. In Claude Code, enter it in the "
+    "openai-usage plugin's configuration (the 'OpenAI Admin API key' option). "
+    "In other MCP clients, set the OPENAI_ADMIN_KEY environment variable. "
+    "Create an admin key at platform.openai.com/settings/organization/admin-keys"
+)
+
 
 class OpenAIUsageClient:
     """Async client for OpenAI's Usage and Costs API endpoints."""
@@ -19,12 +26,9 @@ class OpenAIUsageClient:
     _project_cache: Optional[dict[str, str]] = None
 
     def __init__(self, api_key: Optional[str] = None) -> None:
-        self.api_key = api_key or os.environ.get("OPENAI_ADMIN_KEY", "")
+        self.api_key = (api_key or os.environ.get("OPENAI_ADMIN_KEY", "")).strip()
         if not self.api_key:
-            raise ValueError(
-                "OPENAI_ADMIN_KEY environment variable is required. "
-                "Create an admin key at platform.openai.com/settings/organization/admin-keys"
-            )
+            raise ValueError(MISSING_KEY_MESSAGE)
 
     def _headers(self) -> dict[str, str]:
         return {

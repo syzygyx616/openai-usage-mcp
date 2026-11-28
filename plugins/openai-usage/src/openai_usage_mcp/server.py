@@ -4,13 +4,14 @@ import calendar
 import json
 import os
 import statistics
+import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any, Optional
 
 from fastmcp import Context, FastMCP
 
-from openai_usage_mcp.client import OpenAIUsageClient
+from openai_usage_mcp.client import MISSING_KEY_MESSAGE, OpenAIUsageClient
 
 # ---------------------------------------------------------------------------
 # Tool descriptions (AWS-style: USE FOR / DON'T USE FOR / DEFAULTS / EXAMPLES)
@@ -94,7 +95,8 @@ mcp = FastMCP(
         "- costs: Query dollar-amount spend data with summary, daily, or raw detail levels\n"
         "- usage: Query token/request usage data for any OpenAI service type\n"
         "- cost-comparison: Compare costs between two months\n\n"
-        "Requires an OpenAI Admin API key (OPENAI_ADMIN_KEY env var).\n"
+        "Requires an OpenAI Admin API key, set in the plugin's configuration "
+        "(or the OPENAI_ADMIN_KEY env var outside Claude Code).\n"
         "Dates should be provided in YYYY-MM-DD format (or YYYY-MM for cost-comparison).\n"
         "Both costs and usage tools default to 'summary' mode which returns compact aggregated data.\n"
         "Use detail_level='daily' or 'raw' for granular breakdowns."
@@ -828,11 +830,11 @@ async def cost_comparison_tool(
 
 def main():
     """Entry point for the MCP server."""
-    if not os.environ.get("OPENAI_ADMIN_KEY"):
-        raise SystemExit(
-            "OPENAI_ADMIN_KEY environment variable is required. "
-            "Create an admin key at platform.openai.com/settings/organization/admin-keys"
-        )
+    # Start even without a key: each tool call then returns MISSING_KEY_MESSAGE,
+    # which tells the user where to set it. Exiting here would only show up as
+    # an opaque "failed to connect" in the MCP client.
+    if not os.environ.get("OPENAI_ADMIN_KEY", "").strip():
+        print(f"Warning: {MISSING_KEY_MESSAGE}", file=sys.stderr)
     mcp.run()
 
 
