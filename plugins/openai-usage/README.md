@@ -38,7 +38,11 @@ MCP server for accessing OpenAI platform usage and cost data through the [OpenAI
 /plugin install openai-usage@syzygyx616-plugins
 ```
 
-The plugin runs the server from its own source with `uv run`, so `uv` must be on your PATH. It reads `OPENAI_ADMIN_KEY` from the environment Claude Code starts in. Set it there, never in a committed file.
+When you enable the plugin, Claude Code asks for your **OpenAI Admin API key**. It's marked sensitive, so Claude Code stores it with its own credentials (the system keychain where one is available) rather than in `settings.json`, and passes it to the server when it starts. You can change it later from the plugin manager (`/plugin`). You don't need to set any environment variable.
+
+The plugin runs the server from its own source with `uv run`, so `uv` must be on your PATH.
+
+If the key is missing, the server still starts, and every tool returns a message saying where to set it.
 
 ### Manual MCP config (uv)
 
@@ -150,7 +154,7 @@ usage(service_type="embeddings", start_time="2026-03-01", group_by="project_id")
 
 ## Authentication
 
-This server requires an OpenAI Admin API key set via the `OPENAI_ADMIN_KEY` environment variable.
+This server requires an OpenAI Admin API key. As a Claude Code plugin it comes from the plugin's `openai_admin_key` configuration option (declared under `userConfig` in `.claude-plugin/plugin.json`). With any other MCP client, set the `OPENAI_ADMIN_KEY` environment variable in that client's server config, as in the manual example above.
 
 Admin keys can be created at [platform.openai.com/settings/organization/admin-keys](https://platform.openai.com/settings/organization/admin-keys).
 
