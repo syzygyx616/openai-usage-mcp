@@ -25,9 +25,10 @@ MCP server for accessing OpenAI platform usage and cost data through the [OpenAI
 
 ## Prerequisites
 
-1. Python 3.11 or newer
-2. [uv](https://docs.astral.sh/uv/) package manager
-3. An OpenAI Admin API key ([create one here](https://platform.openai.com/settings/organization/admin-keys))
+1. [Node.js](https://nodejs.org/) 18 or newer, with `node` on your PATH
+2. An OpenAI Admin API key ([create one here](https://platform.openai.com/settings/organization/admin-keys))
+
+That's all. The server is one file, `server.js`, with no dependencies to install: no npm packages, no Python, no build step.
 
 ## Installation
 
@@ -40,20 +41,20 @@ MCP server for accessing OpenAI platform usage and cost data through the [OpenAI
 
 When you enable the plugin, Claude Code asks for your **OpenAI Admin API key**. It's marked sensitive, so Claude Code stores it with its own credentials (the system keychain where one is available) rather than in `settings.json`, and passes it to the server when it starts. You can change it later from the plugin manager (`/plugin`). You don't need to set any environment variable.
 
-The plugin runs the server from its own source with `uv run`, so `uv` must be on your PATH.
-
 If the key is missing, the server still starts, and every tool returns a message saying where to set it.
 
-### Manual MCP config (uv)
+If you're behind an HTTPS proxy, the plugin sets `NODE_USE_ENV_PROXY=1` so that Node (22.21+ or 24+) honours your `HTTPS_PROXY` and `NO_PROXY` variables. Older Node versions ignore them and connect directly.
 
-For other MCP clients, point `uv` at this folder (`plugins/openai-usage` in a clone of this repo):
+### Manual MCP config
+
+For other MCP clients, run `server.js` with `node`:
 
 ```json
 {
   "mcpServers": {
     "openai-usage-mcp": {
-      "command": "uv",
-      "args": ["run", "--directory", "/path/to/openai-usage-mcp/plugins/openai-usage", "openai-usage-mcp"],
+      "command": "node",
+      "args": ["/path/to/openai-usage-mcp/plugins/openai-usage/server.js"],
       "env": {
         "OPENAI_ADMIN_KEY": "sk-admin-..."
       }
@@ -61,8 +62,6 @@ For other MCP clients, point `uv` at this folder (`plugins/openai-usage` in a cl
   }
 }
 ```
-
-There is no `openai-usage-mcp` package on PyPI, so `uvx openai-usage-mcp` does not work.
 
 ## Tools
 
@@ -77,7 +76,6 @@ Query OpenAI dollar-amount spend data.
 | `detail_level` | string | `"summary"` | `"summary"`, `"daily"`, or `"raw"` |
 | `group_by` | string | `"line_item"` | `"line_item"`, `"project_id"`, or both |
 | `top_n` | int | 10 | Number of top items to show |
-| `limit` | int | 180 | Max daily buckets to fetch (1-180) |
 
 **Detail levels:**
 - **summary** (default): Compact total + top-N breakdown table (~20 lines). Includes projected month-end spend and anomaly detection when applicable.
@@ -130,13 +128,12 @@ Query OpenAI token and request usage data by service type.
 | `service_type` | string | *(required)* | See supported types below |
 | `start_time` | string | *(required)* | Start date (YYYY-MM-DD) |
 | `end_time` | string | today | End date (YYYY-MM-DD) |
-| `detail_level` | string | `"summary"` | `"summary"` or `"raw"` |
+| `detail_level` | string | `"summary"` | `"summary"`, `"daily"`, or `"raw"` |
 | `bucket_width` | string | `"1d"` | `"1m"`, `"1h"`, or `"1d"` |
 | `group_by` | string | — | `"model"`, `"project_id"`, etc. |
 | `models` | string | — | Filter by model name(s) |
 | `project_ids` | string | — | Filter by project ID(s) |
 | `top_n` | int | 10 | Number of top models to show |
-| `limit` | int | 180 | Max buckets to fetch |
 
 **Supported service types:** `completions`, `embeddings`, `images`, `audio_speeches`, `audio_transcriptions`, `moderations`, `vector_stores`, `code_interpreter_sessions`
 
@@ -163,17 +160,16 @@ The key needs the **Usage** read permission to access cost and usage data.
 ## Development
 
 ```bash
-# Clone and install
-git clone https://github.com/dlaporte/openai-usage-mcp.git
-cd openai-usage-mcp
-uv sync --dev
+cd plugins/openai-usage
 
-# Run tests
-uv run pytest -v
+# Run tests (Node's built-in test runner, no installs needed)
+node --test tests/server.test.js
 
 # Run the server locally
-OPENAI_ADMIN_KEY=sk-admin-... uv run openai-usage-mcp
+OPENAI_ADMIN_KEY=sk-admin-... node server.js
 ```
+
+All dates are interpreted as UTC, matching the OpenAI API's daily buckets.
 
 ## License
 
